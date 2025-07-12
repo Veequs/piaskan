@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Protokół wymiany wodomierzy</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Protokół Wymiany Wodomierzy</h1>
+
+        <form id="waterMeterForm">
+            <div class="location-section">
+                <h2>Kuchnia ZW</h2>
+                <div class="meter-group">
+                    <h3>Zdemontowany</h3>
+                    <label for="kitchenZW_demounted_number">Numer wodomierza:</label>
+                    <input type="text" id="kitchenZW_demounted_number" placeholder="Numer wodomierza">
+                    <label for="kitchenZW_demounted_state">Stan licznika:</label>
+                    <input type="number" id="kitchenZW_demounted_state" placeholder="Stan licznika">
+                    <button type="button" class="capture-btn" data-target="kitchenZW_demounted">Zrób zdjęcie</button>
+                    <img id="kitchenZW_demounted_photo" class="preview-photo" style="display: none;">
+                    <input type="hidden" id="kitchenZW_demounted_photo_data">
+                </div>
+                <div class="meter-group">
+                    <h3>Zamontowany</h3>
+                    <label for="kitchenZW_mounted_number">Numer wodomierza:</label>
+                    <input type="text" id="kitchenZW_mounted_number" placeholder="Numer wodomierza">
+                    <label for="kitchenZW_mounted_state">Stan licznika:</label>
+                    <input type="number" id="kitchenZW_mounted_state" placeholder="Stan licznika">
+                    <label for="kitchenZW_mounted_overlay">Numer nakładki:</label>
+                    <input type="text" id="kitchenZW_mounted_overlay" placeholder="Numer nakładki">
+                    <label for="kitchenZW_mounted_seal">Numer plomby:</label>
+                    <input type="text" id="kitchenZW_mounted_seal" placeholder="Numer plomby">
+                    <button type="button" class="capture-btn" data-target="kitchenZW_mounted">Zrób zdjęcie</button>
+                    <img id="kitchenZW_mounted_photo" class="preview-photo" style="display: none;">
+                    <input type="hidden" id="kitchenZW_mounted_photo_data">
+                </div>
+            </div>
+
+            <div class="location-section">
+                <h2>Kuchnia CW</h2>
+                <div class="meter-group">
+                    <h3>Zdemontowany</h3>
+                    <label for="kitchenCW_demounted_number">Numer wodomierza:</label>
+                    <input type="text" id="kitchenCW_demounted_number" placeholder="Numer wodomierza">
+                    <label for="kitchenCW_demounted_state">Stan licznika:</label>
+                    <input type="number" id="kitchenCW_demounted_state" placeholder="Stan licznika">
+                    <button type="button" class="capture-btn" data-target="kitchenCW_demounted">Zrób zdjęcie</button>
+                    <img id="kitchenCW_demounted_photo" class="preview-photo" style="display: none;">
+                    <input type="hidden" id="kitchenCW_demounted_photo_data">
+                </div>
+                <div class="meter-group">
+                    <h3>Zamontowany</h3>
+                    <label for="kitchenCW_mounted_number">Numer wodomierza:</label>
+                    <input type="text" id="kitchenCW_mounted_number" placeholder="Numer wodomierza">
+                    <label for="kitchenCW_mounted_state">Stan licznika:</label>
+                    <input type="number" id="kitchenCW_mounted_state" placeholder="Stan licznika">
+                    <label for="kitchenCW_mounted_overlay">Numer nakładki:</label>
+                    <input type="text" id="kitchenCW_mounted_overlay" placeholder="Numer nakładki">
+                    <label for="kitchenCW_mounted_seal">Numer plomby:</label>
+                    <input type="text" id="kitchenCW_mounted_seal" placeholder="Numer plomby">
+                    <button type="button" class="capture-btn" data-target="kitchenCW_mounted">Zrób zdjęcie</button>
+                    <img id="kitchenCW_mounted_photo" class="preview-photo" style="display: none;">
+                    <input type="hidden" id="kitchenCW_mounted_photo_data">
+                </div>
+            </div>
+
+            <div class="location-section">
+                <h2>Łazienka ZW</h2>
+                <div class="meter-group">
+                    <h3>Zdemontowany</h3>
+                    <label for="bathroomZW_demounted_number">Numer wodomierza:</label>
+                    <input type="text" id="bathroomZW_demounted_number" placeholder="Numer wodomierza">
+                    <label for="bathroomZW_demounted_state">Stan licznika:</label>
+                    <input type="number" id="bathroomZW_demounted_state" placeholder="Stan licznika">
+                    <button type="button" class="capture-btn" data-target="bathroomZW_demounted">Zrób zdjęcie</button>
+                    <img id="bathroomZW_demounted_photo" class="preview-photo" style="display: none;">
+                    <input type="hidden" id="bathroomZW_demounted_photo_data">
+                </div>
+                <div class="meter-group">
+                    <h3>Zamontowany</h3>
+                    <label for="bathroomZW_mounted_number">Numer wodomierza:</label>
+                    <input type="text" id="bathroomZW_mounted_number" placeholder="Numer wodomierza">
+                    <label for="bathroomZW_mounted_state">Stan licznika:</label>
+                    <input type="number" id="bathroomZW_mounted_state" placeholder="Stan licznika">
+                    <label for="bathroomZW_mounted_overlay">Numer nakładki:</label>
+                    <input type="text" id="bathroomZW_mounted_overlay" placeholder="Numer nakładki">
+                    <label for="bathroomZW_mounted_seal">Numer plomby:</label>
+                    <input type="text" id="bathroomZW_mounted_seal" placeholder="Numer plomby">
+                    <button type="button" class="capture-btn" data-target="bathroomZW_mounted">Zrób zdjęcie</button>
+                    <img id="bathroomZW_mounted_photo" class="preview-photo" style="display: none;">
+                    <input type="hidden" id="bathroomZW_mounted_photo_data">
+                </div>
+            </div>
+
+            <div class="location-section">
+                <h2>Łazienka CW</h2>
+                <div class="meter-group">
+                    <h3>Zdemontowany</h3>
+                    <label for="bathroomCW_demounted_number">Numer wodomierza:</label>
+                    <input type="text" id="bathroomCW_demounted_number" placeholder="Numer wodomierza">
+                    <label for="bathroomCW_demounted_state">Stan licznika:</label>
+                    <input type="number" id="bathroomCW_demounted_state" placeholder="Stan licznika">
+                    <button type="button" class="capture-btn" data-target="bathroomCW_demounted">Zrób zdjęcie</button>
+                    <img id="bathroomCW_demounted_photo" class="preview-photo" style="display: none;">
+                    <input type="hidden" id="bathroomCW_demounted_photo_data">
+                </div>
+                <div class="meter-group">
+                    <h3>Zamontowany</h3>
+                    <label for="bathroomCW_mounted_number">Numer wodomierza:</label>
+                    <input type="text" id="bathroomCW_mounted_number" placeholder="Numer wodomierza">
+                    <label for="bathroomCW_mounted_state">Stan licznika:</label>
+                    <input type="number" id="bathroomCW_mounted_state" placeholder="Stan licznika">
+                    <label for="bathroomCW_mounted_overlay">Numer nakładki:</label>
+                    <input type="text" id="bathroomCW_mounted_overlay" placeholder="Numer nakładki">
+                    <label for="bathroomCW_mounted_seal">Numer plomby:</label>
+                    <input type="text" id="bathroomCW_mounted_seal" placeholder="Numer plomby">
+                    <button type="button" class="capture-btn" data-target="bathroomCW_mounted">Zrób zdjęcie</button>
+                    <img id="bathroomCW_mounted_photo" class="preview-photo" style="display: none;">
+                    <input type="hidden" id="bathroomCW_mounted_photo_data">
+                </div>
+            </div>
+
+            <button type="submit" id="saveProtocol">Zapisz protokół</button>
+            <button type="button" id="loadProtocol">Wczytaj ostatni protokół</button>
+            <button type="button" id="generatePDF">Generuj PDF</button>
+        </form>
+
+        <div id="cameraModal" class="modal">
+            <div class="modal-content">
+                <span class="close-button">&times;</span>
+                <h2>Zrób zdjęcie</h2>
+                <video id="video" width="640" height="480" autoplay></video>
+                <button id="snap">Zrób zdjęcie</button>
+                <canvas id="canvas" width="640" height="480" style="display: none;"></canvas>
+                <img id="capturedPhotoPreview" style="max-width: 100%; display: none;">
+                <button id="savePhoto" style="display: none;">Zapisz zdjęcie</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+	<script src="script.js"></script>
+</body>
+</html>
