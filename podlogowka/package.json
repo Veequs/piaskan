@@ -1,0 +1,8 @@
+{
+  "name": "kalkulator-podlogowka",
+  "private": true,
+  "description": "Kalkulator rury do wodnego ogrzewania podłogowego",
+  "scripts": {
+    "test": "node --test test/calc.test.js"
+  }
+}

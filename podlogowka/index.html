@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Kalkulator rury podłogówki</title>
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --card: #ffffff;
+    --text: #1b1f24;
+    --muted: #5b6470;
+    --border: #d9dde3;
+    --accent: #1f6feb;
+    --accent-text: #ffffff;
+    --ok: #1a7f37;
+    --bad: #cf222e;
+    --bad-bg: #ffebe9;
+    --grid: #e3e6ea;
+    --room: #1b1f24;
+    --svg-bg: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1216;
+      --card: #171b21;
+      --text: #e6e9ed;
+      --muted: #9aa4b0;
+      --border: #2b323b;
+      --accent: #4c8dff;
+      --accent-text: #0b1220;
+      --ok: #3fb950;
+      --bad: #ff6b6b;
+      --bad-bg: #3a1618;
+      --grid: #262c34;
+      --room: #e6e9ed;
+      --svg-bg: #11151a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 1.35rem; margin: 4px 0 16px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 4px; }
+  input, select {
+    width: 100%;
+    font: inherit;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+  }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  input.invalid { border-color: var(--bad); }
+  .tile {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-radius: 12px;
+    padding: 18px 16px;
+    margin-bottom: 16px;
+  }
+  .tile .big { font-size: 1.6rem; font-weight: 700; line-height: 1.2; }
+  .tile .sub { margin-top: 6px; opacity: .9; }
+  .msg {
+    background: var(--bad-bg);
+    color: var(--bad);
+    border: 1px solid var(--bad);
+    border-radius: 8px;
+    padding: 12px;
+    font-weight: 600;
+  }
+  svg { display: block; width: 100%; height: auto; background: var(--svg-bg); border-radius: 8px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--muted); font-weight: 600; font-size: .85rem; }
+  .ok { color: var(--ok); font-weight: 700; }
+  .bad { color: var(--bad); font-weight: 700; }
+  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+  .note { font-size: .85rem; color: var(--muted); }
+  .note code { font-size: .9em; }
+  .hidden { display: none; }
+  @media (min-width: 600px) {
+    .fields { grid-template-columns: repeat(4, 1fr); }
+    h1 { font-size: 1.6rem; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Kalkulator rury do ogrzewania podłogowego</h1>
+
+  <section class="card">
+    <div class="fields">
+      <div>
+        <label for="w">Szerokość pomieszczenia (m)</label>
+        <input id="w" type="text" inputmode="decimal" value="5" autocomplete="off">
+      </div>
+      <div>
+        <label for="h">Długość pomieszczenia (m)</label>
+        <input id="h" type="text" inputmode="decimal" value="4" autocomplete="off">
+      </div>
+      <div>
+        <label for="s">Rozstaw rur</label>
+        <select id="s">
+          <option value="10">10 cm</option>
+          <option value="15" selected>15 cm</option>
+          <option value="20">20 cm</option>
+          <option value="25">25 cm</option>
+        </select>
+      </div>
+      <div>
+        <label for="d">Odległość od rozdzielacza (m)</label>
+        <input id="d" type="text" inputmode="decimal" value="3" autocomplete="off">
+      </div>
+    </div>
+  </section>
+
+  <div class="tile" aria-live="polite">
+    <div class="big" id="total">—</div>
+    <div class="sub" id="summary"></div>
+  </div>
+
+  <section class="card">
+    <div id="message" class="msg hidden" role="alert"></div>
+    <div id="drawing"></div>
+  </section>
+
+  <section class="card" id="tableCard">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Pętla</th><th>Powierzchnia</th><th>Długość</th><th>Limit 90 m</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="note">
+    Wzór: <code>L = A / s + 2 · d</code>, gdzie A – powierzchnia pętli (m²), s – rozstaw (m),
+    d – dojazd od rozdzielacza do pętli w jedną stronę (m). Limit jednej pętli: 90 m (rura 16×2).
+    Pomieszczenie dzielone jest na pętle o równej powierzchni; dojazd każdej pętli liczony jest
+    w osiach X i Y od rozdzielacza R do najbliższego punktu pętli.
+    Wynik jest orientacyjny – nie uwzględnia mocy grzewczej, strat ciepła ani rodzaju okładziny.
+  </p>
+</main>
+
+<script>
+/* CALC-START */
+var Calc = (function () {
+  var L_MAX = 90;
+  var MAX_LOOPS = 12;
+  var MAX_DIM = 40;
+  var MIN_FREE = 10; // minimalne L_max - 2d
+  var EPS = 1e-9;
+
+  // "3,5" -> 3.5 ; puste lub błędne -> NaN
+  function parseNum(str) {
+    if (typeof str === 'number') return str;
+    var t = String(str == null ? '' : str).trim().replace(/\s+/g, '').replace(',', '.');
+    if (!/^\d*\.?\d+$|^\d+\.$/.test(t)) return NaN;
+    return Number(t);
+  }
+
+  function loopLength(area, s, approach) {
+    return area / s + 2 * approach;
+  }
+
+  function maxLoopArea(s, d) {
+    return (L_MAX - 2 * d) * s;
+  }
+
+  // Odległość Manhattan od punktu p do prostokąta r {x, y, w, h}
+  function manhattanToRect(p, r) {
+    var dx = Math.max(0, r.x - p.x, p.x - (r.x + r.w));
+    var dy = Math.max(0, r.y - p.y, p.y - (r.y + r.h));
+    return dx + dy;
+  }
+
+  // Najbliższy punkt prostokąta względem p
+  function nearestPoint(p, r) {
+    return {
+      x: Math.min(Math.max(p.x, r.x), r.x + r.w),
+      y: Math.min(Math.max(p.y, r.y), r.y + r.h)
+    };
+  }
+
+  // Podział na n pasków o równej powierzchni. dir: 'v' (cięcia pionowe), 'h' (poziome)
+  function splitRect(r, n, dir) {
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      if (dir === 'v') out.push({ x: r.x + r.w * i / n, y: r.y, w: r.w / n, h: r.h });
+      else out.push({ x: r.x, y: r.y + r.h * i / n, w: r.w, h: r.h / n });
+    }
+    return out;
+  }
+
+  function evaluate(rects, R, s) {
+    var loops = rects.map(function (r) {
+      var area = r.w * r.h;
+      var approach = manhattanToRect(R, r);
+      var L = loopLength(area, s, approach);
+      return { rect: r, area: area, approach: approach, length: L, ok: L <= L_MAX + EPS };
+    });
+    var total = loops.reduce(function (a, l) { return a + l.length; }, 0);
+    return { loops: loops, total: total, ok: loops.every(function (l) { return l.ok; }) };
+  }
+
+  // Najlepszy podział jednego prostokąta względem punktu R.
+  // Najmniejsze n, przy którym wszystkie pętle <= L_MAX; przy remisie – mniej rury.
+  function planRect(rect, R, s, maxLoops) {
+    maxLoops = maxLoops || MAX_LOOPS;
+    for (var n = 1; n <= maxLoops; n++) {
+      var best = null;
+      var dirs = n === 1 ? ['v'] : ['v', 'h'];
+      for (var k = 0; k < dirs.length; k++) {
+        var ev = evaluate(splitRect(rect, n, dirs[k]), R, s);
+        ev.dir = n === 1 ? '-' : dirs[k];
+        ev.n = n;
+        if (ev.ok && (!best || ev.total < best.total - EPS)) best = ev;
+      }
+      if (best) return best;
+    }
+    return null;
+  }
+
+  // Pokój prostokątny W x H, rozdzielacz po lewej na wysokości środka, d od ściany.
+  // sCm – rozstaw w cm.
+  function planRoom(W, H, sCm, d) {
+    var s = sCm / 100;
+    if (!(W > 0) || !(H > 0)) return { error: 'Podaj szerokość i długość większe od zera.' };
+    if (!(d >= 0)) return { error: 'Podaj odległość od rozdzielacza (0 lub więcej).' };
+    if (!(s > 0)) return { error: 'Wybierz rozstaw rur.' };
+    if (L_MAX - 2 * d < MIN_FREE) {
+      return { error: 'Rozdzielacz jest za daleko: sam dojazd (2 × ' + fmt(d) +
+        ' m) zostawia mniej niż ' + MIN_FREE + ' m rury na pętlę. Przenieś rozdzielacz bliżej.' };
+    }
+    if (W > MAX_DIM || H > MAX_DIM) {
+      return { error: 'Wymiar pomieszczenia przekracza ' + MAX_DIM + ' m. Podziel je na mniejsze strefy.' };
+    }
+    var room = { x: 0, y: 0, w: W, h: H };
+    var R = { x: -d, y: H / 2 };
+    var plan = planRect(room, R, s, MAX_LOOPS);
+    if (!plan) {
+      return { error: 'Potrzeba ponad ' + MAX_LOOPS + ' pętli. Podziel pomieszczenie na strefy lub przybliż rozdzielacz.' };
+    }
+    plan.room = room;
+    plan.R = R;
+    plan.s = s;
+    plan.d = d;
+    plan.area = W * H;
+    plan.withReserve = plan.total * 1.05;
+    return plan;
+  }
+
+  // Kilka prostokątów (np. pokój w kształcie L) obsługiwanych z jednego rozdzielacza.
+  function planRegions(rects, R, sCm) {
+    var s = sCm / 100;
+    var loops = [];
+    for (var i = 0; i < rects.length; i++) {
+      var p = planRect(rects[i], R, s, MAX_LOOPS);
+      if (!p) return null;
+      loops = loops.concat(p.loops);
+    }
+    var total = loops.reduce(function (a, l) { return a + l.length; }, 0);
+    return { loops: loops, n: loops.length, total: total, withReserve: total * 1.05 };
+  }
+
+  function fmt(x, digits) {
+    digits = digits == null ? 1 : digits;
+    return x.toFixed(digits).replace('.', ',');
+  }
+
+  return {
+    L_MAX: L_MAX, MAX_LOOPS: MAX_LOOPS, MAX_DIM: MAX_DIM,
+    parseNum: parseNum, loopLength: loopLength, maxLoopArea: maxLoopArea,
+    manhattanToRect: manhattanToRect, nearestPoint: nearestPoint, splitRect: splitRect,
+    planRect: planRect, planRoom: planRoom, planRegions: planRegions, fmt: fmt
+  };
+})();
+/* CALC-END */
+
+(function () {
+  var COLORS = ['#3b82f6', '#f59e0b', '#10b981', '#a855f7', '#ef4444', '#06b6d4',
+                '#84cc16', '#ec4899', '#f97316', '#6366f1', '#14b8a6', '#eab308'];
+  var NS = 'http://www.w3.org/2000/svg';
+  var $ = function (id) { return document.getElementById(id); };
+  var fmt = Calc.fmt;
+
+  function el(name, attrs, text) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function draw(plan) {
+    var W = plan.room.w, H = plan.room.h, d = plan.d;
+    // viewBox = rzeczywista szerokość kontenera, żeby tekst miał ~14 px także na telefonie
+    var vw = Math.max(280, Math.min(720, $('drawing').clientWidth || 640));
+    var padPx = 30;
+    var maxH = 560;
+    var scale = Math.min((vw - 2 * padPx) / (W + d), (maxH - 2 * padPx) / H);
+    vw = (W + d) * scale + 2 * padPx;
+    var minX = -d - padPx / scale, minY = -padPx / scale;
+    var vh = H * scale + 2 * padPx;
+    var X = function (x) { return (x - minX) * scale; };
+    var Y = function (y) { return (y - minY) * scale; };
+    var svg = el('svg', { viewBox: '0 0 ' + vw.toFixed(1) + ' ' + vh.toFixed(1), role: 'img',
+      style: 'max-width:' + Math.ceil(vw) + 'px;margin:0 auto',
+      'aria-label': 'Rysunek podziału pomieszczenia na pętle' });
+
+    // pętle
+    plan.loops.forEach(function (l, i) {
+      var r = l.rect;
+      svg.appendChild(el('rect', { x: X(r.x), y: Y(r.y), width: r.w * scale, height: r.h * scale,
+        fill: COLORS[i % COLORS.length], 'fill-opacity': 0.35, stroke: COLORS[i % COLORS.length], 'stroke-width': 1.5 }));
+    });
+
+    // siatka co 1 m
+    var g = el('g', { stroke: 'var(--grid)', 'stroke-width': 1 });
+    for (var gx = 1; gx < W; gx++) g.appendChild(el('line', { x1: X(gx), y1: Y(0), x2: X(gx), y2: Y(H), 'stroke-opacity': 0.9 }));
+    for (var gy = 1; gy < H; gy++) g.appendChild(el('line', { x1: X(0), y1: Y(gy), x2: X(W), y2: Y(gy), 'stroke-opacity': 0.9 }));
+    svg.appendChild(g);
+
+    // obrys
+    svg.appendChild(el('rect', { x: X(0), y: Y(0), width: W * scale, height: H * scale,
+      fill: 'none', stroke: 'var(--room)', 'stroke-width': 3 }));
+
+    // dojazdy (Manhattan: najpierw pionowo wzdłuż x = R.x, potem poziomo)
+    var R = plan.R;
+    plan.loops.forEach(function (l, i) {
+      var p = Calc.nearestPoint(R, l.rect);
+      var pts = [[R.x, R.y], [R.x, p.y], [p.x, p.y]]
+        .map(function (q) { return X(q[0]).toFixed(1) + ',' + Y(q[1]).toFixed(1); }).join(' ');
+      svg.appendChild(el('polyline', { points: pts, fill: 'none', stroke: COLORS[i % COLORS.length],
+        'stroke-width': 2.5, 'stroke-dasharray': '7 5' }));
+    });
+
+    // rozdzielacz
+    var rs = 14;
+    svg.appendChild(el('rect', { x: X(R.x) - rs / 2, y: Y(R.y) - rs / 2, width: rs, height: rs, fill: '#dc2626' }));
+    svg.appendChild(el('text', { x: X(R.x) - rs, y: Y(R.y) + 5, 'text-anchor': 'end', 'font-size': 14,
+      'font-weight': 700, fill: '#dc2626' }, 'R'));
+
+    // podpisy
+    if (plan.n <= 8) {
+      plan.loops.forEach(function (l, i) {
+        var r = l.rect;
+        var cx = X(r.x + r.w / 2), cy = Y(r.y + r.h / 2);
+        var wpx = r.w * scale, hpx = r.h * scale;
+        var fs = Math.max(10, Math.min(15, wpx / 6, hpx / 1.4));
+        var t = el('text', { x: cx, y: cy, 'text-anchor': 'middle', fill: 'var(--text)',
+          'font-size': fs.toFixed(1), 'font-family': 'system-ui, sans-serif' });
+        var tw = function (str) { return str.length * fs * 0.58; }; // przybliżona szerokość tekstu
+        var name = 'P' + (i + 1);
+        var info = fmt(l.area) + ' m² · ' + fmt(l.length) + ' m';
+        var line2 = fmt(l.area) + ' m²', line3 = fmt(l.length) + ' m';
+        if (hpx > fs * 4 && tw(line2) < wpx - 6) {
+          t.appendChild(el('tspan', { x: cx, dy: -fs * 0.2, 'font-weight': 700 }, name));
+          t.appendChild(el('tspan', { x: cx, dy: fs * 1.2 }, line2));
+          t.appendChild(el('tspan', { x: cx, dy: fs * 1.2 }, line3));
+        } else if (tw(name) < wpx - 4 && hpx > fs) {
+          t.setAttribute('dy', (fs * 0.35).toFixed(1));
+          t.appendChild(el('tspan', { 'font-weight': 700 }, name));
+          if (tw(name + '  ' + info) < wpx - 8) t.appendChild(el('tspan', {}, '  ' + info));
+        } else {
+          return; // za mało miejsca – szczegóły są w tabeli
+        }
+        svg.appendChild(t);
+      });
+    }
+    return svg;
+  }
+
+  function render() {
+    var W = Calc.parseNum($('w').value);
+    var H = Calc.parseNum($('h').value);
+    var d = Calc.parseNum($('d').value);
+    var s = Number($('s').value);
+    $('w').classList.toggle('invalid', !(W > 0));
+    $('h').classList.toggle('invalid', !(H > 0));
+    $('d').classList.toggle('invalid', !(d >= 0));
+
+    var plan = Calc.planRoom(W, H, s, d);
+    var drawing = $('drawing'), msg = $('message'), rows = $('rows');
+    drawing.textContent = '';
+    rows.textContent = '';
+
+    if (plan.error) {
+      msg.textContent = plan.error;
+      msg.classList.remove('hidden');
+      $('total').textContent = '—';
+      $('summary').textContent = 'Popraw dane, aby zobaczyć wynik.';
+      $('tableCard').classList.add('hidden');
+      return;
+    }
+    msg.classList.add('hidden');
+    $('tableCard').classList.remove('hidden');
+    $('total').textContent = 'Potrzebujesz ' + fmt(plan.total) + ' mb rury';
+    var word = plan.n === 1 ? 'pętla' : (plan.n % 10 >= 2 && plan.n % 10 <= 4 && (plan.n < 10 || plan.n > 20) ? 'pętle' : 'pętli');
+    $('summary').textContent = plan.n + ' ' + word + ' · z 5% zapasem: ' + fmt(plan.withReserve) + ' mb';
+    drawing.appendChild(draw(plan));
+
+    plan.loops.forEach(function (l, i) {
+      var tr = document.createElement('tr');
+      var c = COLORS[i % COLORS.length];
+      tr.innerHTML = '<td><span class="swatch" style="background:' + c + '"></span>P' + (i + 1) + '</td>' +
+        '<td>' + fmt(l.area) + ' m²</td><td>' + fmt(l.length) + ' m</td>' +
+        '<td class="' + (l.ok ? 'ok' : 'bad') + '">' + (l.ok ? '✓' : '✗') + '</td>';
+      rows.appendChild(tr);
+    });
+  }
+
+  ['w', 'h', 'd'].forEach(function (id) { $(id).addEventListener('input', render); });
+  $('s').addEventListener('change', render);
+  var lastW = 0;
+  window.addEventListener('resize', function () {
+    var w = $('drawing').clientWidth;
+    if (w !== lastW) { lastW = w; render(); }
+  });
+  render();
+})();
+</script>
+</body>
+</html>
